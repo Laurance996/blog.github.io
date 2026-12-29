@@ -1,12 +1,28 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
+    <script>(function(){try{if(window.self!==window.top){window.top.location.replace(window.location.href);}}catch(e){}})();</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>台股每日報告 · 固定網址</title>
     <style>
-        html, body { height: 100%; margin: 0; background: #0f1724; color: #e8eef7; font-family: "Segoe UI", "Noto Sans TC", sans-serif; }
+        /* v2.415：外殼零捲軸——body 全高 flex column；頂列／dev banner 不佔死高；iframe 吃剩餘 */
+        html, body {
+            margin: 0; padding: 0; height: 100%; overflow: hidden;
+            background: #0f1724; color: #e8eef7;
+            font-family: "Segoe UI", "Noto Sans TC", sans-serif;
+        }
+        body {
+            display: flex; flex-direction: column;
+            height: 100vh; height: 100dvh;
+            overflow: hidden;
+        }
+        #dev-preview-banner,
+        #__dev_preview_banner,
+        .latest-bar {
+            flex: 0 0 auto;
+        }
         .latest-bar {
             display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
             gap: 8px; padding: 10px 14px; background: #152033; border-bottom: 1px solid #24344d;
@@ -14,12 +30,15 @@
         }
         .latest-title { font-weight: 700; }
         #latest-status { opacity: 0.85; }
-        #latest-frame { display: block; width: 100%; height: calc(100% - 46px); border: 0; background: #fff; }
+        #latest-frame {
+            flex: 1 1 0; min-height: 0; width: 100%; height: auto;
+            border: 0; display: block; background: #fff;
+        }
         .report-latest-toast {
             position: fixed; right: 16px; top: 56px; z-index: 40; padding: 8px 14px;
             border-radius: 8px; background: #1a2332; color: #fff; font-size: 0.85rem; font-weight: 600;
         }
-        noscript { display: block; padding: 24px; }
+        noscript { display: block; padding: 24px; flex: 0 0 auto; }
         a { color: #8ab4ff; }
     </style>
 </head>
@@ -30,10 +49,10 @@
     </div>
     <iframe id="latest-frame" title="台股每日報告"></iframe>
     <noscript>
-        <p>請開啟 JavaScript，或直接開啟 <a href="TW_Report_20261228.html">TW_Report_20261228.html</a>。</p>
+        <p>請開啟 JavaScript，或直接開啟 <a href="TW_Report_20261229.html">TW_Report_20261229.html</a>。</p>
     </noscript>
     <script>
-window.__LATEST_REPORT_CFG = {"prefix": "TW_Report_", "currentYmd": "", "runTime": "22:00", "pollSec": 60, "mode": "gateway", "fallback": "TW_Report_20261228.html"};
+window.__LATEST_REPORT_CFG = {"prefix": "TW_Report_", "currentYmd": "", "runTime": "22:00", "pollSec": 60, "mode": "gateway", "fallback": "TW_Report_20261229.html"};
 (function() {
     var cfg = window.__LATEST_REPORT_CFG || {};
     var prefix = cfg.prefix || 'TW_Report_';
