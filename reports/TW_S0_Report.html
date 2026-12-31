@@ -6,6 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <title>S0 監控清單 · 固定網址</title>
+    <meta name="theme-color" content="#0f1724">
+    <meta name="application-name" content="S0 監控">
+    <meta name="apple-mobile-web-app-title" content="S0 監控">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <link rel="apple-touch-icon" href="tw-s0-report-apple-touch.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="tw-s0-report-192.png">
+    <link rel="manifest" href="TW_S0_Report.webmanifest">
     <style>
         /* v2.415：外殼零捲軸——body 全高 flex column；頂列／dev banner 不佔死高；iframe 吃剩餘 */
         html, body {
@@ -25,7 +33,9 @@
         }
         .latest-bar {
             display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-            gap: 8px; padding: 10px 14px; background: #152033; border-bottom: 1px solid #24344d;
+            gap: 8px;
+            padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+            background: #152033; border-bottom: 1px solid #24344d;
             font-size: 14px;
         }
         .latest-title { font-weight: 700; }
@@ -35,7 +45,9 @@
             border: 0; display: block; background: #fff;
         }
         .report-latest-toast {
-            position: fixed; right: 16px; top: 56px; z-index: 40; padding: 8px 14px;
+            position: fixed; right: 16px;
+            top: calc(56px + env(safe-area-inset-top, 0px));
+            z-index: 40; padding: 8px 14px;
             border-radius: 8px; background: #1a2332; color: #fff; font-size: 0.85rem; font-weight: 600;
         }
         noscript { display: block; padding: 24px; flex: 0 0 auto; }
@@ -49,10 +61,84 @@
     </div>
     <iframe id="latest-frame" title="S0 監控清單"></iframe>
     <noscript>
-        <p>請開啟 JavaScript，或直接開啟 <a href="TW_S0_Report_20261230.html">TW_S0_Report_20261230.html</a>。</p>
+        <p>請開啟 JavaScript，或直接開啟 <a href="TW_S0_Report_20261231.html">TW_S0_Report_20261231.html</a>。</p>
     </noscript>
+    
+<script>
+(function() {
+    var HASH_RE = /^#sec-[a-z0-9-]+$/;
+    function safeSectionHash(raw) {
+        var text = String(raw || '').trim();
+        if (!text) { return ''; }
+        if (text.charAt(0) !== '#') { text = '#' + text; }
+        return HASH_RE.test(text) ? text : '';
+    }
+    function currentHash() {
+        return safeSectionHash(location.hash);
+    }
+    function applyOuterHash(hash) {
+        var next = hash ? safeSectionHash(hash) : '';
+        try {
+            if (window.history && history.replaceState) {
+                var url = location.pathname + location.search + (next || '');
+                history.replaceState(null, '', url);
+            } else if (next) {
+                location.hash = next;
+            }
+        } catch (err) {}
+    }
+    function frameSrcWithHash(src) {
+        var base = String(src || '').split('#')[0];
+        var hash = currentHash();
+        return hash ? (base + hash) : base;
+    }
+    function notifyFrame(hash) {
+        var frame = document.getElementById('latest-frame');
+        if (!frame || !frame.contentWindow) { return; }
+        var safe = safeSectionHash(hash);
+        if (!safe) { return; }
+        try {
+            if (typeof frame.contentWindow.reportGotoSectionHash === 'function') {
+                frame.contentWindow.reportGotoSectionHash(safe);
+                return;
+            }
+        } catch (err) {}
+        try {
+            var origin = (location.origin && location.origin !== 'null') ? location.origin : '*';
+            frame.contentWindow.postMessage({ type: 'tw-report-goto-section', hash: safe }, origin);
+        } catch (err2) {}
+    }
+    window.reportApplyInnerHash = function(hash) {
+        var safe = hash ? safeSectionHash(hash) : '';
+        if (hash && !safe) { return; }
+        applyOuterHash(safe);
+    };
+    window.reportGatewayFrameSrcWithHash = frameSrcWithHash;
+    window.reportSafeSectionHash = safeSectionHash;
+    window.addEventListener('message', function(ev) {
+        var originOk = !ev.origin || ev.origin === 'null' || ev.origin === location.origin;
+        if (!originOk) { return; }
+        var frame = document.getElementById('latest-frame');
+        if (frame && ev.source && ev.source !== frame.contentWindow) { return; }
+        var data = ev.data || {};
+        if (!data || data.type !== 'tw-report-section-hash') { return; }
+        if (data.hash === '' || data.hash == null) {
+            applyOuterHash('');
+            return;
+        }
+        var safe = safeSectionHash(data.hash);
+        if (!safe) { return; }
+        applyOuterHash(safe);
+    });
+    window.addEventListener('hashchange', function() {
+        var hash = currentHash();
+        if (hash) { notifyFrame(hash); }
+    });
+})();
+</script>
+
     <script>
-window.__LATEST_REPORT_CFG = {"prefix": "TW_S0_Report_", "currentYmd": "", "runTime": "22:00", "pollSec": 60, "mode": "gateway", "fallback": "TW_S0_Report_20261230.html"};
+window.__LATEST_REPORT_CFG = {"prefix": "TW_S0_Report_", "currentYmd": "", "runTime": "22:00", "pollSec": 60, "mode": "gateway", "fallback": "TW_S0_Report_20261231.html"};
 (function() {
     var cfg = window.__LATEST_REPORT_CFG || {};
     var prefix = cfg.prefix || 'TW_Report_';
@@ -143,7 +229,16 @@ window.__LATEST_REPORT_CFG = {"prefix": "TW_S0_Report_", "currentYmd": "", "runT
         loadedYmd = ymd || loadedYmd;
         if (isGateway) {
             var frame = document.getElementById('latest-frame');
-            if (frame) frame.src = bust(href);
+            if (frame) {
+                var nextSrc = bust(href);
+                if (typeof window.reportGatewayFrameSrcWithHash === 'function') {
+                    nextSrc = window.reportGatewayFrameSrcWithHash(nextSrc);
+                } else {
+                    var hash = String(location.hash || '');
+                    if (/^#sec-[a-z0-9-]+$/.test(hash)) nextSrc += hash;
+                }
+                frame.src = nextSrc;
+            }
             setStatus('目前：' + prettyYmd(loadedYmd) + '（到點自動刷新最新）');
             if (announce) showToast('已載入 ' + prettyYmd(loadedYmd) + ' 報告');
             return;
@@ -221,5 +316,36 @@ window.__LATEST_REPORT_CFG = {"prefix": "TW_S0_Report_", "currentYmd": "", "runT
     }
 })();
 </script>
+    <script>
+    (function() {
+        var frame = document.getElementById('latest-frame');
+        if (!frame) return;
+        frame.addEventListener('load', function() {
+            try {
+                var doc = frame.contentDocument;
+                if (!doc || doc.__pwaExternalBound) return;
+                doc.__pwaExternalBound = true;
+                doc.addEventListener('click', function(ev) {
+                    var node = ev.target;
+                    while (node && node !== doc) {
+                        if (node.tagName === 'A') break;
+                        node = node.parentNode;
+                    }
+                    if (!node || node.tagName !== 'A') return;
+                    var href = node.href || '';
+                    var target = String(node.getAttribute('target') || '').toLowerCase();
+                    if (!/^https?:/i.test(href)) return;
+                    if (target !== '_blank') return;
+                    try {
+                        var url = new URL(href, window.location.href);
+                        if (url.origin === window.location.origin) return;
+                    } catch (e) { return; }
+                    ev.preventDefault();
+                    window.open(href, '_blank', 'noopener,noreferrer');
+                }, true);
+            } catch (e) {}
+        });
+    })();
+    </script>
 </body>
 </html>
